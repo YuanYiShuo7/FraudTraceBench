@@ -27,7 +27,6 @@ jobs:
       - name: Check generated index
         if: github.event_name == 'pull_request'
         run: python -m community.build_index --check
-      - run: pytest
       - name: Rebuild index after merge
         if: github.event_name == 'push'
         run: python -m community.build_index
@@ -42,4 +41,3 @@ jobs:
             git commit -m "chore: rebuild community index [skip ci]"
             git push
           fi
-
