@@ -1,5 +1,4 @@
 """Generate community/INDEX.md from accepted community cases."""
-
 from __future__ import annotations
 
 import argparse
@@ -8,8 +7,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from eval.eval_agent import Rubrics
-
+from community.schema import Rubrics
 
 HEADER = """# Community cases
 
@@ -61,9 +59,7 @@ def build_index(repo_root: str | Path, *, check: bool = False) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--repo-root", type=Path, default=Path(__file__).parents[1]
-    )
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).parents[1])
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     if not build_index(args.repo_root, check=args.check):
@@ -74,4 +70,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

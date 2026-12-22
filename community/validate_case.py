@@ -1,5 +1,4 @@
 """Validate one FraudTraceBench core or community case."""
-
 from __future__ import annotations
 
 import argparse
@@ -12,8 +11,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from eval.eval_agent import Rubrics
-
+from community.schema import Rubrics
 
 MANIFEST_FIELDS = {
     "version",
@@ -25,8 +23,6 @@ MANIFEST_FIELDS = {
 
 
 class CaseValidationError(ValueError):
-    """Raised when a case fails one or more validation rules."""
-
     def __init__(self, errors: list[str]) -> None:
         self.errors = errors
         super().__init__("\n".join(errors))
@@ -53,7 +49,6 @@ def _load_manifest(repo_root: Path) -> dict[str, Any]:
             raise CaseValidationError([f"manifest {key} must be a list of strings"])
         if len(manifest[key]) != len(set(manifest[key])):
             raise CaseValidationError([f"manifest {key} contains duplicate IDs"])
-
     benchmark_ids = set(manifest["benchmark_ids"])
     community_ids = set(manifest["community_ids"])
     retired_ids = set(manifest["retired_ids"])
@@ -61,11 +56,11 @@ def _load_manifest(repo_root: Path) -> dict[str, Any]:
         raise CaseValidationError(["benchmark_ids and community_ids overlap"])
     if retired_ids & (benchmark_ids | community_ids):
         raise CaseValidationError(["retired_ids overlap active IDs"])
-    if any(not re.fullmatch(r"FTB-[0-9a-f]{4}", item) for item in benchmark_ids):
+    if any(not re.fullmatch(r"FTB-[0-9a-f]{4}", i) for i in benchmark_ids):
         raise CaseValidationError(["benchmark_ids contains an invalid ID"])
-    if any(not re.fullmatch(r"FTC-[0-9a-f]{4}", item) for item in community_ids):
+    if any(not re.fullmatch(r"FTC-[0-9a-f]{4}", i) for i in community_ids):
         raise CaseValidationError(["community_ids contains an invalid ID"])
-    if any(not re.fullmatch(r"FT[BC]-[0-9a-f]{4}", item) for item in retired_ids):
+    if any(not re.fullmatch(r"FT[BC]-[0-9a-f]{4}", i) for i in retired_ids):
         raise CaseValidationError(["retired_ids contains an invalid ID"])
     return manifest
 
@@ -99,12 +94,6 @@ def _all_case_ids(repo_root: Path, current: Path) -> dict[str, list[Path]]:
 
 
 def validate_case(case_dir: str | Path, repo_root: str | Path | None = None) -> Rubrics:
-    """Validate a case and return its parsed rubrics.
-
-    ``repo_root`` defaults to the parent of this module's directory, which is
-    the repository root in a standard checkout.
-    """
-
     case_path = Path(case_dir).resolve()
     root = Path(repo_root).resolve() if repo_root else Path(__file__).parents[1]
     errors: list[str] = []
@@ -135,9 +124,7 @@ def validate_case(case_dir: str | Path, repo_root: str | Path | None = None) -> 
     else:
         required_prefix = "FTB-" if collection == "core" else "FTC-"
         if not rubrics.paper_id.startswith(required_prefix):
-            errors.append(
-                f"{collection} case IDs must start with {required_prefix}"
-            )
+            errors.append(f"{collection} case IDs must start with {required_prefix}")
 
     if case_path.name != rubrics.paper_id:
         errors.append(
@@ -168,11 +155,9 @@ def validate_case(case_dir: str | Path, repo_root: str | Path | None = None) -> 
     if collection == "core" and rubrics.paper_id in manifest["community_ids"]:
         errors.append(f"paper_id {rubrics.paper_id} is already a community ID")
 
-    duplicates = _all_case_ids(root, required["rubrics.json"]).get(
-        rubrics.paper_id, []
-    )
+    duplicates = _all_case_ids(root, required["rubrics.json"]).get(rubrics.paper_id, [])
     if duplicates:
-        locations = ", ".join(str(path.relative_to(root)) for path in duplicates)
+        locations = ", ".join(str(p.relative_to(root)) for p in duplicates)
         errors.append(f"paper_id {rubrics.paper_id} is already used by {locations}")
 
     if errors:
@@ -197,4 +182,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

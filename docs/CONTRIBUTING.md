@@ -4,13 +4,13 @@ Community cases enter through pull requests. Every case must be independently re
 
 ## Prepare the ID
 
-Use `FTC-<4-hex-hash>`, where the suffix is the first four lowercase hexadecimal characters of SHA-256 over the paper DOI. Use the paper title when no DOI exists. Keep the input stable and omit resolver URL prefixes from a DOI. For example:
+Use `FTC-<6-hex-hash>`, where the suffix is the first four lowercase hexadecimal characters of SHA-256 over the paper DOI. Use the paper title when no DOI exists. Keep the input stable and omit resolver URL prefixes from a DOI. For example:
 
 ```python
 import hashlib
 
 source_key = "10.xxxx/example"
-print("FTC-" + hashlib.sha256(source_key.encode()).hexdigest()[:4])
+print("FTC-" + hashlib.sha256(source_key.encode()).hexdigest()[:6])
 ```
 
 IDs must be globally unique across `core/` and `community/`. Retired IDs are never reused. `FTC-PENDING` may be used as a local working directory, but it will not pass validation or be accepted in a pull request.
