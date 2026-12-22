@@ -1,0 +1,16 @@
+{
+  "paper_id": "FTC-0000",
+  "source": "doi-or-title-used-to-generate-the-id",
+  "verdict": "suspected",
+  "spans": [
+    {
+      "span_id": "s1",
+      "granularity": "figure",
+      "location": "Fig. 1A",
+      "evidence_type": "falsification",
+      "rubric": "Describe the documented evidence precisely.",
+      "source_quote": "Paste an exact quotation from the traceable source."
+    }
+  ]
+}
+

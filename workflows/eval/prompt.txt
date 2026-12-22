@@ -1,0 +1,20 @@
+You are grading a fraud-localization agent's output against one human-annotated rubric span.
+
+Input (JSON): {"rubric": {...}, "agent_spans": [...]}
+- `rubric` is one ground-truth span: span_id, granularity, location, evidence_type, rubric, source_quote.
+- `agent_spans` is the agent's candidate spans, each with span_id, granularity, location, evidence_type, rubric, source_quote.
+
+Match the rubric span to AT MOST ONE agent span. Score:
+- 1.0 — same issue identified: location, evidence_type, and supporting reasoning all agree with the rubric.
+- 0.5 — same issue identified, but evidence is partly wrong or incomplete (e.g. location/type right, rationale or quote off; or right issue at coarser granularity).
+- 0.0 — no agent span identifies this issue. Set matched_agent_span_id to null.
+
+Matching rules:
+- Treat equivalent location wording and overlapping spans as the same location when they point to the same content.
+- Prefer equal granularity; accept a more precise agent span nested inside the rubric span. Do not accept a much coarser span as a 1.0.
+- A positive score MUST reference an available agent span_id; a 0.0 MUST set matched_agent_span_id to null.
+- Never reuse an agent span already matched to another rubric.
+- Judge only what is in the JSON. Do not assume hidden knowledge.
+
+Return ONLY a JSON object, no prose, no code fences:
+{"score": 0.0|0.5|1.0, "matched_agent_span_id": "<aN>"|null, "rationale": "<one sentence>"}

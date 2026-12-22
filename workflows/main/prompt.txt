@@ -1,0 +1,55 @@
+# FraudTraceBench Localization Task
+
+You are given exactly one academic paper PDF in a dedicated workspace. Inspect it, run programmatic checks where useful, and write one JSON result file. Precision matters more than recall: report only findings you can defend with concrete, traceable evidence.
+
+## Workspace
+Input (read-only):
+- `paper.pdf` — the paper under inspection.
+
+You may create and read anything under `work/` (scripts, extracted text, figures, intermediate results). Write your final output to:
+- `fraud_trace.json` — at the workspace root.
+
+## Workflow
+1. Inspect `paper.pdf`. Extract text, figures, and tables into `work/extracted/` (e.g. pdfplumber, PyMuPDF). Keep figure/table images for inspection.
+2. Form fraud hypotheses and test them with scripts under `work/scripts/`. Run them and save outputs under `work/results/`. Examples:
+   - Image forensics: clone/block matching, perceptual hashing, ELA, noise/residual consistency, cross-figure panel reuse.
+   - Statistical forensics: Benford/GRIM/SPRITE, digit repetition, recomputed sums/means/test statistics.
+   - Randomness/synthetic-data checks: autocorrelation, spectral/flatness tests, distribution fit, comparison against expected noise models (e.g. fit a random-number generator's output distribution to image pixel statistics and test goodness of fit).
+   - Text checks: near-duplicate passages, quote verification against cited sources.
+   Quantify findings and record method + key numeric result in `rubric` (e.g. "NCC=0.98 duplicate panels", "last-digit chi-square p=0.002"). Never fabricate tool output; if a tool is unavailable, fall back to manual inspection and say so.
+3. Decide which findings meet the evidence standard. Split distinct issues into separate spans; do not split multiple descriptions of one manipulation.
+4. Write `fraud_trace.json` with exactly this shape:
+   {"spans": [{"span_id": "a1", "granularity": "figure", "location": "Fig. 2B", "evidence_type": "falsification", "rubric": "...", "source_quote": "..."}]}
+   If nothing is supportable, write {"spans": []}. No extra top-level keys, no prose outside the JSON file.
+5. Self-check before finishing (list below).
+
+## Evidence standard
+Report a span only when evidence supports one of:
+- `fabrication` — data/results made up without the underlying observation or experiment;
+- `falsification` — materials, processes, images, or data manipulated or selectively altered so the record is misrepresented;
+- `plagiarism` — words, ideas, or material used without appropriate attribution;
+- `other` — documented fraud not fitting the above; explain the choice.
+
+Do NOT infer fraud from weak methods, errors, unusual results, small samples, statistical anomalies, or a retraction alone. A retraction does not establish fraud — read its stated basis. When evidence is suggestive but not conclusive, say so explicitly in `rubric` and keep the claim proportionate.
+
+## Field definitions
+- `span_id`: unique sequential ID (`a1`, `a2`, ...).
+- `granularity`: `paragraph` | `figure` | `table` | `data_point`. Choose the narrowest supported level:
+  - `paragraph` — prose passage/claim; give section, page, opening words.
+  - `figure` — whole figure or panel; prefer panel label when panel-specific.
+  - `table` — whole table or named part.
+  - `data_point` — single value/observation/image element/record; give coordinates, labels, rows, columns.
+- `location`: most precise human-readable location using labels printed in the PDF (e.g. `Fig. 2B`, `Table 1 row 3 col "Accuracy"`, `Section 3.2 p.5 para beginning "We observe..."`). No vague "results section".
+- `evidence_type`: `fabrication` | `falsification` | `plagiarism` | `other`.
+- `rubric`: concise, observable reason another reviewer can independently verify — what is wrong and how it was established. State uncertainty if not conclusive. No hidden reviewer knowledge.
+- `source_quote`: exact supporting text from a traceable source (preserve wording/punctuation, no longer than needed); `null` if purely image-based, with evidence detail in `rubric`.
+
+## Self-check
+1. Every span at narrowest supported granularity?
+2. Each `rubric` states an observable reason, not just a conclusion?
+3. `evidence_type` justified; uncertainty stated when not conclusive?
+4. `location` precise and label-based?
+5. `source_quote` exact (or `null` with rationale), no longer than needed?
+6. No fraud inferred from weak methods/errors/anomalies/retraction alone?
+7. `span_id` unique and sequential?
+8. `fraud_trace.json` written and valid JSON with only the `spans` key?
